@@ -1,0 +1,166 @@
+img.art {
+  object-fit: cover;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 100dvh;
+}
+.welcome section {
+  width: min(420px, 85%);
+  margin: 30px auto;
+}
+.welcome .art {
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+}
+.welcome h1 {
+  margin: 45px 0 16px;
+}
+.welcome .btn {
+  margin: 24px 0 8px;
+}
+.welcome form {
+  margin-top: 25px;
+  border-top: 1px solid var(--line);
+}
+label {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+input:not([type="checkbox"]),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  background: white;
+  border: 1px solid #82948d;
+  color: inherit;
+  border-radius: 11px;
+  margin-top: 5px;
+  font:
+    16px "Segoe UI",
+    sans-serif;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--sea);
+}
+.step {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.step button {
+  width: 44px;
+}
+.choices {
+  margin-top: 12px;
+}
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.danger {
+  color: #962e21;
+}
+p.danger {
+  padding: 10px;
+  background: #fae4da;
+}
+footer .link {
+  margin-left: 15px;
+}
+.art {
+  pointer-events: none;
+}
+.title,
+h1,
+h2,
+p,
+li {
+  overflow-wrap: anywhere;
+}
+.tile,
+.info,
+.copy {
+  min-width: 0;
+}
+.brand img {
+  max-width: 35px;
+}
+.hero .copy h2 {
+  font-size: clamp(37px, 4.3vw, 64px);
+}
+.tools .sample {
+  min-height: 36px;
+  padding: 0 12px;
+}
+.hero .art {
+  object-fit: cover;
+}
+.meta {
+  gap: 6px;
+}
+.heading h1 {
+  overflow-wrap: anywhere;
+}
+.row.heading > div {
+  min-width: 0;
+}
+.heading button {
+  flex: none;
+}
+.item .info {
+  text-align: left;
+}
+dialog p {
+  white-space: pre-line;
+}
+.welcome .art {
+  object-position: 55%;
+}
+.welcome .minor {
+  color: var(--sea);
+}
+@media (max-width: 760px) {
+  .welcome {
+    display: block;
+  }
+  .welcome .art {
+    height: 180px;
+    position: static;
+  }
+  .welcome h1 {
+    margin-top: 20px;
+  }
+  .welcome form {
+    margin-top: 14px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .tools .sample {
+    font-size: 13px;
+  }
+  .hero .copy h2 {
+    font-size: 36px;
+  }
+  .heading button.btn {
+    padding: 0 12px;
+  }
+  .sheet .day {
+    min-width: 26px;
+  }
+  .jour,
+  .under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

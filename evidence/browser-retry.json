@@ -1,0 +1,149 @@
+{
+  "chrome": {
+    "errors": [],
+    "scans": {
+      "welcome": [],
+      "desktop": [],
+      "mobile": [],
+      "editor": [],
+      "player": [],
+      "journal": [],
+      "narrow": []
+    },
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.8154.113",
+    "member": true,
+    "cold": [
+      {
+        "ready": 157.30000000447035,
+        "load": 71.20000000298023
+      },
+      {
+        "ready": 146.30000000447035,
+        "load": 61.20000000298023
+      },
+      {
+        "ready": 141.5,
+        "load": 61.29999999701977
+      },
+      {
+        "ready": 169.60000000149012,
+        "load": 63.79999999701977
+      },
+      {
+        "ready": 210.70000000298023,
+        "load": 85.60000000149012
+      }
+    ],
+    "ok": true
+  },
+  "msedge": {
+    "errors": [],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.4402.78",
+    "ok": true
+  },
+  "firefox": {
+    "errors": [
+      "Error: browser.newPage: Target crashed "
+    ],
+    "scans": {},
+    "widths": {},
+    "version": "162.0.1"
+  },
+  "webkit": {
+    "errors": [],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "27.2",
+    "ok": true
+  }
+}

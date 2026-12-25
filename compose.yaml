@@ -1,0 +1,60 @@
+services:
+  db:
+    image: mysql:8.4
+    entrypoint: ["bash","-c","chown mysql:mysql /exports && exec /usr/local/bin/docker-entrypoint.sh mysqld"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ADMIN_PASSWORD:?Set a random admin password}
+      MYSQL_DATABASE: welltune_daylight
+      MYSQL_USER: daylight_migration
+      MYSQL_PASSWORD: ${MIGRATION_PASSWORD:?Set a random migration password}
+      APP_PASSWORD: ${DB_PASS:?Set a random hex password}
+    volumes:
+      - records:/var/lib/mysql
+      - keys:/exports
+      - ./tools/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u daylight_migration -D welltune_daylight -e 'SELECT 1' && test -s /exports/public.pem"]
+      interval: 5s
+      retries: 24
+      timeout: 4s
+  migrate:
+    build: .
+    command: ["node", "server/migrate.mjs"]
+    environment:
+      DB_HOST: db
+      DB_KEY: /exports/public.pem
+      DB_NAME: welltune_daylight
+      DB_USER: daylight_migration
+      DB_PASS: ${MIGRATION_PASSWORD}
+      COMPOSE_LOCAL: "1"
+    volumes:
+      - keys:/exports:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_KEY: /exports/public.pem
+      DB_NAME: welltune_daylight
+      DB_USER: daylight_app
+      DB_PASS: ${DB_PASS}
+      COMPOSE_LOCAL: "1"
+      ORIGIN: http://127.0.0.1:4178
+      PORT: "4178"
+    volumes:
+      - keys:/exports:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:4178:4178"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4178/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+volumes:
+  records:
+  keys:

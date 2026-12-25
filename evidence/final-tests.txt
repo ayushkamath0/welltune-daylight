@@ -1,0 +1,44 @@
+✔ calendar and DST (79.1113ms)
+✔ goal and duration (1.1198ms)
+✔ bad steps (14.5205ms)
+▶ MySQL and HTTP
+  ✔ repeat migrations and readiness (251.6549ms)
+  ✔ anonymous and origin (217.6891ms)
+  ✔ private GET routines/13 (28.5681ms)
+  ✔ private PUT routines/13 (50.2877ms)
+  ✔ private DELETE routines/13 (58.9803ms)
+  ✔ private PUT bookmarks/13 (38.2135ms)
+  ✔ private POST practices/13 (84.8489ms)
+  ✔ missing steps rejected (143.3959ms)
+  ✔ simultaneous edits (281.7353ms)
+  ✔ demo boundary (448.1142ms)
+  ✔ cross journal write/delete (456.6636ms)
+  ✔ duplicate finish and privacy (937.0174ms)
+  ✔ snapshot survives edit and deletion (832.9088ms)
+  ✔ rollback (166.6234ms)
+  ✔ guest reset revokes old token and leaves other guest intact (1004.4466ms)
+  ✔ expiration (148.1741ms)
+  ✔ logout and sign in again (6803.3334ms)
+✔ MySQL and HTTP (24819.9185ms)
+✔ no silent credential or origin defaults (13.7862ms)
+▶ persistence safeguards
+  ✔ opaque guest cookie and no shared caching (9.4658ms)
+  ✔ independent demo routines and journal (226.4771ms)
+  ✔ loaded steps and duration survive metadata changes (103.9298ms)
+  ✔ duplicate position rejected by database (6.3903ms)
+  ✔ demo replacement erases prior data (141.1954ms)
+  ✔ shared budget caps concurrent admissions (24.5081ms)
+  ✔ invalid plan and session data never committed (74.4874ms)
+  ✔ schema drift detection (36.4556ms)
+✔ persistence safeguards (6569.5867ms)
+✔ provider parity scenario on local MySQL (15305.9607ms)
+✔ hosted smoke scenario on loopback (7518.1994ms)
+✔ release controls (6556.8178ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104259.4934

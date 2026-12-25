@@ -1,0 +1,158 @@
+{
+  "chrome": {
+    "errors": [
+      "TimeoutError: locator.waitFor: Timeout 5500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Listen nearby', { exact: true }).first() to be visible\u001b[22m\n"
+    ],
+    "scans": {
+      "welcome": [],
+      "desktop": [],
+      "mobile": [],
+      "editor": [],
+      "player": [],
+      "journal": [],
+      "narrow": []
+    },
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.8154.113"
+  },
+  "msedge": {
+    "errors": [
+      "TimeoutError: locator.waitFor: Timeout 5500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Listen nearby', { exact: true }).first() to be visible\u001b[22m\n"
+    ],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.4402.78"
+  },
+  "firefox": {
+    "errors": [
+      "TimeoutError: locator.waitFor: Timeout 5500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Listen nearby', { exact: true }).first() to be visible\u001b[22m\n"
+    ],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "162.0.1"
+  },
+  "webkit": {
+    "errors": [
+      "TimeoutError: locator.waitFor: Timeout 5500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Listen nearby', { exact: true }).first() to be visible\u001b[22m\n"
+    ],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "27.2"
+  }
+}

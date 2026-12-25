@@ -1,0 +1,42 @@
+{
+  "cover0.svg": {
+    "bytes": 43243,
+    "gzip": 4144
+  },
+  "cover1.svg": {
+    "bytes": 3116,
+    "gzip": 737
+  },
+  "cover2.svg": {
+    "bytes": 2059,
+    "gzip": 570
+  },
+  "cover3.svg": {
+    "bytes": 43279,
+    "gzip": 4124
+  },
+  "cover4.svg": {
+    "bytes": 2059,
+    "gzip": 569
+  },
+  "cover5.svg": {
+    "bytes": 3116,
+    "gzip": 737
+  },
+  "index.html": {
+    "bytes": 499,
+    "gzip": 308
+  },
+  "mark.svg": {
+    "bytes": 270,
+    "gzip": 218
+  },
+  "assets\\index-BcpfW8fD.css": {
+    "bytes": 13757,
+    "gzip": 4216
+  },
+  "assets\\index-lWMxOi7l.js": {
+    "bytes": 168656,
+    "gzip": 54557
+  }
+}

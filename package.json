@@ -1,0 +1,38 @@
+{
+  "name": "welltune-daylight",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/start.mjs",
+    "local": "node tools/local.mjs",
+    "stop": "node tools/local.mjs stop",
+    "migrate": "node server/migrate.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "browser": "node tools/browser.mjs",
+    "bench": "node tools/bench.mjs",
+    "verify": "npm run build && npm test && npm run browser",
+    "format": "prettier --write src server tools tests api *.json *.html"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mysql2": "3.27.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.577.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "playwright-core": "1.66.1",
+    "axe-core": "4.14.1",
+    "prettier": "3.10.3"
+  }
+}
