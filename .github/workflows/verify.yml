@@ -30,18 +30,15 @@ jobs:
           app=$(openssl rand -hex 32)
           echo "::add-mask::$root"
           echo "::add-mask::$app"
-          printf '{"port":33481,"root":"%s","app":"%s"}' "$root" "$app" > .local/mysql.json
-          socket="$RUNNER_TEMP/welltune.sock"
-          mysqld --no-defaults --initialize-insecure --datadir="$PWD/.local/data" --log-error="$RUNNER_TEMP/init.log"
-          mysqld --no-defaults --daemonize --socket="$socket" --port=33481 --mysqlx=0 --bind-address=127.0.0.1 --datadir="$PWD/.local/data" --log-error="$RUNNER_TEMP/mysql.log" --pid-file="$RUNNER_TEMP/mysql.pid"
-          mysql --no-defaults --socket="$socket" -uroot <<SQL
-          ALTER USER 'root'@'localhost' IDENTIFIED BY '$root';
+          printf '{"port":3306,"root":"%s","app":"%s"}' "$root" "$app" > .local/mysql.json
+          sudo systemctl start mysql
+          sudo cp /var/lib/mysql/public_key.pem .local/data/
+          sudo chown "$USER" .local/data/public_key.pem
+          MYSQL_PWD=root mysql --no-defaults -uroot <<SQL
+          ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_password BY '$root';
           CREATE USER 'daylight_app'@'localhost' IDENTIFIED BY '$app';
           SQL
       - run: npm test
-      - name: Stop isolated MySQL
+      - name: Stop the runner database
         if: always()
-        run: |
-          if test -f "$RUNNER_TEMP/mysql.pid"; then
-            MYSQL_PWD=$(node -p "require('./.local/mysql.json').root") mysqladmin --no-defaults -uroot --socket="$RUNNER_TEMP/welltune.sock" shutdown
-          fi
+        run: sudo systemctl stop mysql
