@@ -1,0 +1,47 @@
+name: Verify WellTune
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare isolated MySQL on the disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p .local/data
+          root=$(openssl rand -hex 32)
+          app=$(openssl rand -hex 32)
+          echo "::add-mask::$root"
+          echo "::add-mask::$app"
+          printf '{"port":33481,"root":"%s","app":"%s"}' "$root" "$app" > .local/mysql.json
+          socket="$RUNNER_TEMP/welltune.sock"
+          mysqld --no-defaults --initialize-insecure --datadir="$PWD/.local/data" --log-error="$RUNNER_TEMP/init.log"
+          mysqld --no-defaults --daemonize --socket="$socket" --port=33481 --mysqlx=0 --bind-address=127.0.0.1 --datadir="$PWD/.local/data" --log-error="$RUNNER_TEMP/mysql.log" --pid-file="$RUNNER_TEMP/mysql.pid"
+          mysql --no-defaults --socket="$socket" -uroot <<SQL
+          ALTER USER 'root'@'localhost' IDENTIFIED BY '$root';
+          CREATE USER 'daylight_app'@'localhost' IDENTIFIED BY '$app';
+          SQL
+      - run: npm test
+      - name: Stop isolated MySQL
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/mysql.pid"; then
+            MYSQL_PWD=$(node -p "require('./.local/mysql.json').root") mysqladmin --no-defaults -uroot --socket="$RUNNER_TEMP/welltune.sock" shutdown
+          fi

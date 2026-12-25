@@ -10,7 +10,7 @@ import { check } from "../tools/parity.mjs";
 import { lab } from "../tools/fixture.mjs";
 
 test("provider parity scenario on local MySQL", async (t) => {
-  const h = await lab();
+  const h = await lab({ ownerLimit: 2 });
   t.after(() => h.close());
   await check(h.owner);
 });

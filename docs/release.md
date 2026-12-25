@@ -4,7 +4,7 @@ The candidate contains the complete application. The public policy is an isolate
 
 ## Before publication
 
-- [ ] Resolve the existing GitHub repository name collision without replacing anyone’s work. Use a vacant namespace or separately approve a different repository name. Never push over the academic history.
+- [x] Use a separate repository named welltune-daylight. Preserve the team repository.
 - [ ] Review only this standalone tree and its single new history. Check staged paths and the built dist directory for secrets, logs, private archives and personal data. Keep the parent workspace and its Git objects separate. Preserve the team attribution. No separate academic publication restriction was identified in the material reviewed.
 - [ ] Obtain explicit publication approval. Keep automatic production deployment disconnected until separately approved.
 - [ ] Recheck the available Hobby allowance across the account and the Starter spending limit of zero. Stop if any upgrade, payment method or trial is required. Follow [hosting requirements](hosting.md).
@@ -17,7 +17,7 @@ Use a disposable empty MySQL-compatible Starter database with a name beginning w
 node --env-file="$env:TIDB_TEST_ENV" tools/parity.mjs
 ```
 
-TIDB_TEST_ENV is the absolute path of that file. The command verifies the host suffix, trusted TLS, server version, database name and empty catalog before migrations. It applies migrations twice, checks index column order, rollback, prepared intervals, budget upserts, concurrent stale edits, duplicate finishes, JSON snapshots, SET NULL, cascades and rejection of orphan bookmarks. The probe leaves schema objects and synthetic seeds for inspection. Retire the disposable schema and principal after review. A failed run requires diagnosis and a fresh empty target. Never give DDL credentials to the web function. The local suite exercises this scenario on MySQL. A live Starter pass is pending.
+TIDB_TEST_ENV is the absolute path of that file. The command verifies the host suffix, trusted TLS, server version, database name and empty catalog before migrations. It applies migrations twice, checks index column order, rollback, prepared intervals, budget upserts, concurrent stale edits, duplicate finishes, JSON snapshots, SET NULL, cascades and rejection of orphan bookmarks. The probe leaves schema objects and synthetic seeds for inspection. Retire the disposable schema and principal after review. A failed run requires diagnosis and a fresh empty target. Never give DDL credentials to the web function. The local suite exercises this scenario on MySQL. Live Starter v8.5.3 passed. Build the client first and reserve port 4198 for the loopback demo smoke test.
 
 ## Authorized preview and promotion
 

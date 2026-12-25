@@ -33,7 +33,7 @@ export function localEnv(name = "welltune_daylight") {
     PORT: 4178,
   };
 }
-export async function lab({ bench = false } = {}) {
+export async function lab({ bench = false, ownerLimit } = {}) {
   const ci = process.env.TEST_DB_NAME;
   const name = ci || "wt_lab_" + randomBytes(6).toString("hex");
   if (!/^wt_lab_[a-z0-9_]+$/.test(name))
@@ -52,9 +52,11 @@ export async function lab({ bench = false } = {}) {
     );
   }
   const env = ci ? { ...process.env, DB_NAME: name } : localEnv(name);
-  const owner = openDatabase(
-    root ? { ...env, DB_USER: "root", DB_PASS: localConfig().root } : env,
-  );
+  const owner = openDatabase({
+    ...env,
+    ...(root ? { DB_USER: "root", DB_PASS: localConfig().root } : {}),
+    DB_POOL: ownerLimit || env.DB_POOL,
+  });
   const db = openDatabase(env);
   const close = async () => {
     await db.end();

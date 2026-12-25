@@ -6,7 +6,14 @@ import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const passphrase = crypto.randomUUID();
 const demoOnly = !process.argv.includes("--members");
-const h = await harness(false, demoOnly),
+const origin = process.env.WT_HOSTED_ORIGIN;
+if (origin) {
+  assert.ok(demoOnly);
+  assert.match(origin, /^https:\/\/welltune-daylight[a-z0-9-]*\.vercel\.app$/);
+}
+const h = origin
+    ? { url: origin, close: async () => {} }
+    : await harness(false, demoOnly),
   results = {};
 try {
   for (const [name, engine] of Object.entries({
@@ -43,7 +50,10 @@ try {
         ]);
         assert.equal(...result.widths[label]);
         if (name !== "chrome") return;
-        if (["desktop", "mobile", "player", "journal"].includes(label))
+        if (
+          !origin &&
+          ["desktop", "mobile", "player", "journal"].includes(label)
+        )
           await p.screenshot({
             path: "docs/" + label + ".png",
             fullPage: true,
@@ -182,9 +192,11 @@ try {
       await browser?.close();
       console.log(name, result.ok, result.errors, result.scans);
       writeFileSync(
-        demoOnly
-          ? "evidence/release-browser.json"
-          : "evidence/member-browser.json",
+        origin
+          ? "evidence/hosted-browser.json"
+          : demoOnly
+            ? "evidence/release-browser.json"
+            : "evidence/member-browser.json",
         JSON.stringify(results, null, 2),
       );
     }

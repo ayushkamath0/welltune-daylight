@@ -10,7 +10,9 @@ import {
   bookmark,
   sample,
 } from "../server/records.mjs";
-import { budget } from "../server/access.mjs";
+import { createApp } from "../server/app.mjs";
+import { smoke } from "./smoke.mjs";
+import { budget, clearOld } from "../server/access.mjs";
 import { catalog, demoNames } from "../server/catalog.mjs";
 
 export async function check(db) {
@@ -24,6 +26,10 @@ export async function check(db) {
     index.map((r) => r.col),
     ["account_id", "local_day", "finished_at", "id"],
   );
+  const connections = await Promise.all(
+    Array.from({ length: 8 }, () => first(db, "SELECT CONNECTION_ID() AS id")),
+  );
+  assert.ok(new Set(connections.map((r) => r.id)).size <= 2);
   const create = async (c) =>
     (
       await query(
@@ -41,6 +47,17 @@ export async function check(db) {
   assert.equal(
     Number((await first(db, "SELECT COUNT(*) n FROM accounts")).n),
     0,
+  );
+  const expired = await create(db);
+  await query(
+    db,
+    "UPDATE accounts SET guest_until=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE id=?",
+    [expired],
+  );
+  await clearOld(db);
+  assert.equal(
+    await first(db, "SELECT id FROM accounts WHERE id=?", [expired]),
+    undefined,
   );
   const u = { id: await create(db), zone: "UTC", guest: true };
   await transaction(db, (c) => sample(c, u.id, u.zone));
@@ -111,6 +128,25 @@ if (
       0,
     );
     await check(db);
+    const origin = "http://127.0.0.1:4198";
+    const server = createApp(db, { ORIGIN: origin, DEMO_ONLY: "1" }).listen(
+      4198,
+      "127.0.0.1",
+    );
+    try {
+      await new Promise((resolve, reject) => {
+        server.once("listening", resolve);
+        server.once("error", reject);
+      });
+      await smoke(origin);
+      assert.equal(
+        Number((await first(db, "SELECT COUNT(*) n FROM accounts")).n),
+        0,
+      );
+    } finally {
+      server.close();
+    }
+
     console.log("TiDB parity passed. Retire the disposable schema.");
   } catch (e) {
     console.error(

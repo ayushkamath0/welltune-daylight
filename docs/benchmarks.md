@@ -1,6 +1,6 @@
 # Local engineering measurements
 
-25 December 2026 · Windows · Intel Core i7-1255U · about 16 GiB RAM · Node 24.13.0 · MySQL Community 9.5.0 · mysql2 3.27.0 · Express 5.3.0. All tests used loopback and synthetic accounts. No provider was tested.
+25 December 2026 · Windows · Intel Core i7-1255U · about 16 GiB RAM · Node 24.13.0 · MySQL Community 9.5.0 · mysql2 3.27.0 · Express 5.3.0. All tests used loopback and synthetic accounts. Performance experiments ran locally. Hosted compatibility was checked separately.
 
 [Raw samples and plans](../evidence/bench.json) · [Benchmark source](../tools/bench.mjs) · [Node tests](../evidence/tests.txt) · [Browser results](../evidence/browser.json) · [Bundle inventory](../evidence/assets.json)
 
@@ -56,4 +56,4 @@ From the Daylight root follow the [setup](../README.md), run `npm run verify`, `
 
 - The original type check caught an omitted curated flag in the Routine type. The first benchmark script had an extra closing brace and produced no timings. Both were corrected before the recorded runs.
 - The [first browser run](../evidence/browser-initial.json) used an exact text selector that included nested instruction text. It timed out across engines. The corrected check waits for a rendered second step. The [retry](../evidence/browser-retry.json) also captured a Firefox launch crash under sandbox restrictions. With access to installed browser runtimes the [final run](../evidence/browser.json) passed all four.
-- The first 21-test [baseline](../evidence/initial.txt) was expanded to [31 reported passes](../evidence/tests.txt), including two parent tests. No skipped or failed tests in the final run. Docker Compose validation covered configuration only. No MySQL 8.4 container or TiDB service was run.
+- The first 21-test [baseline](../evidence/initial.txt) was expanded to [31 reported passes](../evidence/tests.txt), including two parent tests. No skipped or failed tests in the final run. Docker Compose validation covered configuration only. These original MVP runs excluded containers and TiDB. The later release passed the live Starter rehearsal.

@@ -97,6 +97,8 @@ Routine revisions prevent lost edits. Each practice references its owner and hol
 
 ## Verification
 
+**Weekly history query** — A composite MySQL index reduced median trial p95 by 90–91% in two local runs on 100,000 synthetic practices with identical ordered results. Separately, the [compatibility suite](tools/parity.mjs) passed on TiDB Cloud Starter v8.5.3. [GitHub Actions](.github/workflows/verify.yml) runs the build and database checks.
+
 Start the lab with `npm.cmd run local -- setup` if needed. The tests create and drop randomly named `wt_lab_` schemas on the dedicated server. Do not point them at real data. Keep port 4197 free and run the suites sequentially. The loopback smoke test needs the built client. Browser testing needs installed Chrome and Edge, plus the matching Firefox and WebKit builds.
 
 ```powershell
@@ -124,8 +126,8 @@ WellTune started as a **team academic project**. Its shared foundations included
 
 **Daylight is a subsequent AI-assisted implementation.** Ayush approved the modernization scope and Daylight direction. OpenAI Codex generated the new application, adapted the approved visual studies, implemented migrations and tests, ran local validation and prepared this documentation. These changes are separate from the academic submission. The MVP intentionally uses a fresh database and does not import former users, hashes, comments or journals.
 
-The publication boundary is this standalone repository, with ignored material excluded. Private academic archives, historical evidence and legacy environment files are outside it. Do not publish the parent workspace, database files, runtime logs or secrets. No remote publication or deployment has occurred.
+The publication boundary is this standalone repository, with ignored material excluded. Private academic archives, historical evidence and legacy environment files are outside it. Do not publish the parent workspace, database files, runtime logs or secrets. The original repository retains its separate history.
 
 ## Current limits
 
-No account recovery, email, social graph, open comments or medical features. Full-page reload does not resume an active timer. Abandoned sessions are excluded from the journal and age out on later starts. Personal notes remain visible to database administrators with the necessary access. The weekly view loads a complete week. Very large weekly histories, distributed abuse protection, backup restoration and provider parity require further work before public operation. See [hosting gates](docs/hosting.md).
+No account recovery, email, social graph, open comments or medical features. Full-page reload does not resume an active timer. Abandoned sessions are excluded from the journal and age out on later starts. Personal notes remain visible to database administrators with the necessary access. The weekly view loads a complete week. Very large weekly histories, distributed abuse protection, backup restoration and recovery require further work before public member registration. See [hosting gates](docs/hosting.md).
