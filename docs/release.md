@@ -1,13 +1,13 @@
 # Daylight release checklist
 
-The candidate contains the complete application. The public policy is an isolated fictional demo. Member authentication, preferences, sharing and deletion are available on the local HTTP configuration. The server forces demo mode whenever the origin is HTTPS or Vercel is detected. There is no registration switch for public use.
+The release contains the complete application. The public policy is an isolated fictional demo. Member authentication, preferences, sharing and deletion are available on the local HTTP configuration. The server forces demo mode whenever the origin is HTTPS or Vercel is detected. There is no registration switch for public use.
 
 ## Before publication
 
 - [x] Use a separate repository named welltune-daylight. Preserve the team repository.
-- [ ] Review only this standalone tree and its single new history. Check staged paths and the built dist directory for secrets, logs, private archives and personal data. Keep the parent workspace and its Git objects separate. Preserve the team attribution. No separate academic publication restriction was identified in the material reviewed.
-- [ ] Obtain explicit publication approval. Keep automatic production deployment disconnected until separately approved.
-- [ ] Recheck the available Hobby allowance across the account and the Starter spending limit of zero. Stop if any upgrade, payment method or trial is required. Follow [hosting requirements](hosting.md).
+- [x] Review only this standalone tree and its separate history. Check staged paths and the built dist directory for secrets, logs, private archives and personal data. Keep the parent workspace and its Git objects separate. Preserve the team attribution. No separate academic publication restriction was identified in the material reviewed.
+- [x] Obtain explicit publication approval. Keep automatic production deployment disconnected until separately approved.
+- [x] Recheck the available Hobby allowance across the account and the Starter spending limit of zero. Stop if any upgrade, payment method or trial is required. Follow [hosting requirements](hosting.md).
 
 ## Database rehearsal
 

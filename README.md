@@ -1,10 +1,16 @@
-# WellTune · Daylight
+# WellTune
+
+**[Try the live demo](https://welltune-daylight.vercel.app)** · No signup · Isolated fictional records · 45 minutes
+
+[![Verify WellTune](https://github.com/ayushkamath0/welltune-daylight/actions/workflows/verify.yml/badge.svg)](https://github.com/ayushkamath0/welltune-daylight/actions/workflows/verify.yml)
 
 A full-stack wellness app for short guided routines. Choose a focus and a time budget, build a sequence, practice at your own pace and keep a private record of the week.
 
 [Release checklist](docs/release.md) · [Security](docs/security.md) · [Performance & testing](docs/benchmarks.md) · [Hosting decision](docs/hosting.md) · [Résumé notes](docs/resume.md)
 
 ![Today with Morning quiet and the weekly practice calendar](docs/desktop.png)
+
+**Engineering highlight** — A composite MySQL index reduced median trial p95 by **90–91%** for a weekly query across two local runs on 100,000 synthetic records. [See the method, query plans and raw samples](docs/benchmarks.md).
 
 ## Try the product
 
@@ -97,7 +103,7 @@ Routine revisions prevent lost edits. Each practice references its owner and hol
 
 ## Verification
 
-**Weekly history query** — A composite MySQL index reduced median trial p95 by 90–91% in two local runs on 100,000 synthetic practices with identical ordered results. Separately, the [compatibility suite](tools/parity.mjs) passed on TiDB Cloud Starter v8.5.3. [GitHub Actions](.github/workflows/verify.yml) runs the build and database checks.
+The [compatibility suite](tools/parity.mjs) passed on TiDB Cloud Starter v8.5.3. [GitHub Actions](.github/workflows/verify.yml) runs the build and database checks.
 
 Start the lab with `npm.cmd run local -- setup` if needed. The tests create and drop randomly named `wt_lab_` schemas on the dedicated server. Do not point them at real data. Keep port 4197 free and run the suites sequentially. The loopback smoke test needs the built client. Browser testing needs installed Chrome and Edge, plus the matching Firefox and WebKit builds.
 

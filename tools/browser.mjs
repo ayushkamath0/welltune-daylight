@@ -112,7 +112,12 @@ try {
       await see("My morning mix");
       await p.getByText("My morning mix", { exact: true }).first().click();
       await click("Start routine");
-      await p.waitForTimeout(1150);
+      // Remote startup includes the practice transaction. Synchronize on
+      // a rendered countdown tick before testing pause and resume.
+      await p
+        .getByRole("timer")
+        .filter({ hasText: /^00:0[1-4]$/ })
+        .waitFor({ timeout: 8000 });
       await click("Pause");
       const frozen = await p.getByRole("timer").innerText();
       assert.notEqual(frozen, "00:05");
