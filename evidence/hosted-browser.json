@@ -1,0 +1,176 @@
+{
+  "chrome": {
+    "errors": [],
+    "scans": {
+      "welcome": [],
+      "desktop": [],
+      "mobile": [],
+      "editor": [],
+      "player": [],
+      "journal": [],
+      "narrow": []
+    },
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.8154.113",
+    "cold": [
+      {
+        "ready": 1281,
+        "load": 325
+      },
+      {
+        "ready": 742.5,
+        "load": 378.29999999701977
+      },
+      {
+        "ready": 590.8999999985099,
+        "load": 304.29999999701977
+      },
+      {
+        "ready": 776,
+        "load": 429.70000000298023
+      },
+      {
+        "ready": 741.6000000014901,
+        "load": 395.3999999985099
+      }
+    ],
+    "ok": true
+  },
+  "msedge": {
+    "errors": [],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "159.0.4402.78",
+    "ok": true
+  },
+  "firefox": {
+    "errors": [],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "162.0.1",
+    "ok": true
+  },
+  "webkit": {
+    "errors": [],
+    "scans": {},
+    "widths": {
+      "welcome": [
+        1440,
+        1440
+      ],
+      "desktop": [
+        1440,
+        1440
+      ],
+      "mobile": [
+        390,
+        390
+      ],
+      "editor": [
+        390,
+        390
+      ],
+      "player": [
+        390,
+        390
+      ],
+      "journal": [
+        390,
+        390
+      ],
+      "narrow": [
+        320,
+        320
+      ]
+    },
+    "version": "27.2",
+    "ok": true
+  }
+}

@@ -6,7 +6,7 @@
 
 A full-stack wellness app for short guided routines. Choose a focus and a time budget, build a sequence, practice at your own pace and keep a private record of the week.
 
-[Release checklist](docs/release.md) · [Security](docs/security.md) · [Performance & testing](docs/benchmarks.md) · [Hosting decision](docs/hosting.md) · [Résumé notes](docs/resume.md)
+[Hosted verification](docs/hosted.md) · [Release checklist](docs/release.md) · [Security](docs/security.md) · [Performance & testing](docs/benchmarks.md) · [Hosting decision](docs/hosting.md) · [Résumé notes](docs/resume.md)
 
 ![Today with Morning quiet and the weekly practice calendar](docs/desktop.png)
 
@@ -102,6 +102,8 @@ sequenceDiagram
 Routine revisions prevent lost edits. Each practice references its owner and holds an independent snapshot, while deletion of a source only nulls its optional pointer. The API rejects foreign access before returning any private steps. A guest and a member use the same backend with different data policies. The app uses HttpOnly cookies and salted scrypt, with no browser-stored JWT or fallback secret. See the [remediation report](docs/security.md).
 
 ## Verification
+
+The public demo passed the guided journey on Chrome, Edge, Firefox and WebKit. [Hosted browser results](evidence/hosted-browser.json) cover keyboard activation, responsive layouts, playback and reset.
 
 The [compatibility suite](tools/parity.mjs) passed on TiDB Cloud Starter v8.5.3. [GitHub Actions](.github/workflows/verify.yml) runs the build and database checks.
 
