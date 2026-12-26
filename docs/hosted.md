@@ -1,8 +1,12 @@
 # WellTune hosted release verification
 
-[Public demo](https://welltune-daylight.vercel.app) · [Application commit](https://github.com/ayushkamath0/welltune-daylight/commit/337260c) · [Successful CI run](https://github.com/ayushkamath0/welltune-daylight/actions/runs/51850381206)
+[Public demo](https://welltune-daylight.vercel.app) · [Original demo commit](https://github.com/ayushkamath0/welltune-daylight/commit/337260c) · [Successful CI run](https://github.com/ayushkamath0/welltune-daylight/actions/runs/51850381206)
 
 ## Member release
+
+[Live application source](https://github.com/ayushkamath0/welltune-daylight/commit/5a73db0) · [GitHub Actions](https://github.com/ayushkamath0/welltune-daylight/actions/runs/51875661296) · [Hosted browser results](../evidence/hosted-members.json)
+
+A synthetic account in Chrome at 390 px completed signup, preference persistence across sign-out and reload, recovery, revocation of a second session, account deletion and rejection of subsequent login. An initial check read the submitted recovery field before the response rendered. Waiting for the replacement read-only field confirmed rotation. The first smoke assertion immediately after deployment failed without a recorded cause. Retesting the canonical URL passed, including isolation and reset. The member-enabled welcome screen and demo journey passed in all four browsers with zero violations in seven targeted Chrome axe scans.
 
 Public membership is controlled by DEMO_ONLY=0. [36 local checks](../evidence/member-tests.txt) and [member-mode browser evidence](../evidence/member-browser.json) cover signup, persistence, recovery, session revocation and the demo. The synthetic TiDB logical restore rehearsal passed on clean schemas after the HTTP driver was corrected to close connections between fixture servers. The earlier demo-only evidence below is retained for comparison. Use --members for the current browser and smoke commands.
 

@@ -107,7 +107,7 @@ Routine revisions prevent lost edits. Each practice references its owner and hol
 
 ## Verification
 
-The public demo passed the guided journey on Chrome, Edge, Firefox and WebKit. [Hosted browser results](evidence/hosted-browser.json) cover keyboard activation, responsive layouts, playback and reset.
+The member-enabled welcome screen and demo passed the guided journey on Chrome, Edge, Firefox and WebKit. [Hosted browser results](evidence/hosted-members.json) cover keyboard activation, responsive layouts, playback and reset.
 
 The [compatibility suite](tools/parity.mjs) passed on TiDB Cloud Starter v8.5.3. [GitHub Actions](.github/workflows/verify.yml) runs the build and database checks.
 
