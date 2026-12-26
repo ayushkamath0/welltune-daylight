@@ -2,7 +2,11 @@
 
 [Public demo](https://welltune-daylight.vercel.app) · [Application commit](https://github.com/ayushkamath0/welltune-daylight/commit/337260c) · [Successful CI run](https://github.com/ayushkamath0/welltune-daylight/actions/runs/51850381206)
 
-## What ran
+## Member release
+
+Public membership is controlled by DEMO_ONLY=0. [36 local checks](../evidence/member-tests.txt) and [member-mode browser evidence](../evidence/member-browser.json) cover signup, persistence, recovery, session revocation and the demo. The synthetic TiDB logical restore rehearsal passed on clean schemas after the HTTP driver was corrected to close connections between fixture servers. The earlier demo-only evidence below is retained for comparison. Use --members for the current browser and smoke commands.
+
+## Original demo release
 
 The production build uses Node.js 24 on Vercel Hobby in Northern Virginia with the API and browser on the same origin. Data lives in a dedicated MySQL-compatible TiDB Cloud Starter v8.5.3 instance in the same region. All test records were synthetic. No academic records were migrated.
 

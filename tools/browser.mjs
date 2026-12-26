@@ -8,7 +8,6 @@ const passphrase = crypto.randomUUID();
 const demoOnly = !process.argv.includes("--members");
 const origin = process.env.WT_HOSTED_ORIGIN;
 if (origin) {
-  assert.ok(demoOnly);
   assert.match(origin, /^https:\/\/welltune-daylight[a-z0-9-]*\.vercel\.app$/);
 }
 const h = origin
@@ -52,6 +51,7 @@ try {
         if (name !== "chrome") return;
         if (
           !origin &&
+          demoOnly &&
           ["desktop", "mobile", "player", "journal"].includes(label)
         )
           await p.screenshot({
@@ -144,12 +144,15 @@ try {
       await p.locator("dialog").waitFor({ state: "hidden" });
       await click("End demo");
       await see("Try the demo");
-      if (name === "chrome" && !demoOnly) {
+      if (name === "chrome" && !demoOnly && !origin) {
         await p.setViewportSize({ width: 1280, height: 900 });
         await click("Create account");
         await p.getByLabel("Username").fill("MemberTest");
         await p.getByLabel(/Passphrase/).fill(passphrase);
         await click("Create account");
+        const recovery = await p.getByLabel("Recovery code").inputValue();
+        assert.match(recovery, /^[a-f0-9]{40}$/);
+        await click("I’ve saved it · Continue");
         await click("Save plan");
         await see("Hello, membertest.");
         await click("Library");
@@ -174,6 +177,14 @@ try {
         await p.locator("dialog").waitFor({ state: "hidden" });
         await click("Mine");
         await see("Build your first routine with New routine.");
+        await click("Sign out");
+        await click("Forgot passphrase?");
+        await p.getByLabel("Username").fill("MemberTest");
+        await p.getByLabel("Recovery code").fill(recovery);
+        await p.getByLabel(/New passphrase/).fill(crypto.randomUUID());
+        await click("Reset passphrase");
+        await click("I’ve saved it · Continue");
+        await see("Hello, membertest.");
         result.member = true;
       }
       if (name === "chrome") {
@@ -198,7 +209,9 @@ try {
       console.log(name, result.ok, result.errors, result.scans);
       writeFileSync(
         origin
-          ? "evidence/hosted-browser.json"
+          ? demoOnly
+            ? "evidence/hosted-browser.json"
+            : "evidence/hosted-members.json"
           : demoOnly
             ? "evidence/release-browser.json"
             : "evidence/member-browser.json",

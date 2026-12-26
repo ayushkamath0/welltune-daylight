@@ -1,3 +1,4 @@
+import { MemberAccess } from "./MemberAccess";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -16,7 +17,6 @@ import {
 } from "lucide-react";
 import {
   api,
-  zone,
   clear,
   duration,
   date,
@@ -47,7 +47,7 @@ function App() {
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
     [demoOnly, restrict] = useState(true),
-    [register, signup] = useState(false);
+    [receipt, received] = useState(false);
   const [week, weekSet] = useState<Week>(),
     [offset, index] = useState(0),
     [day, select] = useState(""),
@@ -94,7 +94,9 @@ function App() {
   }
   useEffect(() => {
     void task(async () => {
-      restrict((await api<{ demoOnly: boolean }>("access")).demoOnly);
+      const policy = await api<{ demoOnly: boolean }>("access");
+      restrict(policy.demoOnly);
+
       await refresh();
     });
   }, []);
@@ -123,12 +125,21 @@ function App() {
           <p>
             Find a guided routine, set your own pace and keep a private journal.
           </p>
-          {busy ? (
-            <p role="status">Opening WellTune…</p>
-          ) : (
+
+          {!demoOnly && (
+            <MemberAccess
+              received={() => received(true)}
+              busy={busy}
+              task={task}
+              refresh={() => refresh("Today")}
+              clearError={() => fail("")}
+            />
+          )}
+          {busy && <p role="status">Opening WellTune…</p>}
+          {!busy && !receipt && (
             <>
               <button
-                className="btn"
+                className={demoOnly ? "btn" : "outline"}
                 onClick={() =>
                   task(async () => {
                     await api("demo", { zone: "UTC" });
@@ -140,64 +151,11 @@ function App() {
                 Try the demo
               </button>
               <p className="minor">Fictional records · No account needed</p>
-              {demoOnly ? (
+              {demoOnly && (
                 <p className="minor">
                   Explore Jamie’s week for 45 minutes. Use fictional choices
                   only.
                 </p>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const form = new FormData(e.currentTarget);
-                    void task(async () => {
-                      await api(register ? "register" : "login", {
-                        ...Object.fromEntries(form),
-                        zone,
-                      });
-                      await refresh("Today");
-                    });
-                  }}
-                >
-                  <label>
-                    Username
-                    <input
-                      name="handle"
-                      required
-                      pattern="[A-Za-z0-9_\-]{3,30}"
-                      title="3–30 letters, numbers, underscores or hyphens"
-                      autoComplete="username"
-                    />
-                  </label>
-                  <label>
-                    Passphrase · 15+ characters
-                    <input
-                      name="password"
-                      required
-                      minLength={15}
-                      maxLength={256}
-                      type="password"
-                      autoComplete={
-                        register ? "new-password" : "current-password"
-                      }
-                    />
-                  </label>
-                  <div className="actions">
-                    <button className="outline">
-                      {register ? "Create account" : "Sign in"}
-                    </button>
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        signup(!register);
-                        fail("");
-                      }}
-                    >
-                      {register ? "Back to sign in" : "Create account"}
-                    </button>
-                  </div>
-                </form>
               )}
             </>
           )}
@@ -692,7 +650,7 @@ function App() {
               <p>
                 {guest
                   ? "Fictional records, isolated from other visitors. Reset to start over."
-                  : "Keep your passphrase safe. This local version has no recovery service."}
+                  : "Keep your recovery code safe. Sign out on shared devices."}
               </p>
               <div className="actions">
                 {planButton}
@@ -719,8 +677,9 @@ function App() {
             >
               <h2>Delete account?</h2>
               <p>
-                This permanently removes your routines and journal. Other
-                members keep their historical copies of shared routines.
+                This permanently removes your routines and journal.{" "}
+                {!u.privateOnly &&
+                  "Other members keep their historical copies of shared routines."}
               </p>
               <label>
                 Confirm passphrase

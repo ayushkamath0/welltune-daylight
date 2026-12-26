@@ -164,3 +164,28 @@ dialog p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.welcome .member-access h2,
+.welcome .recovery h2 {
+  margin: 18px 0 8px;
+  font-size: 24px;
+}
+.welcome .member-access .btn {
+  margin: 0;
+}
+.welcome .member-access .actions {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.welcome .member-access {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.welcome .recovery {
+  width: 100%;
+  margin: 16px 0;
+}
+.welcome .recovery input {
+  font-family: monospace;
+}

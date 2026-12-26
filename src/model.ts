@@ -32,6 +32,7 @@ export type State = {
     id: number;
     handle: string;
     guest: boolean;
+    privateOnly: boolean;
     goal: string;
     target: number;
     minutes: number;

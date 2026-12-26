@@ -234,7 +234,7 @@ export function Editor({ state, save, r }: { r?: Routine } & Props) {
       >
         + Add step
       </button>
-      {!guest && (
+      {!guest && !state.user.privateOnly && (
         <label>
           <input
             type="checkbox"

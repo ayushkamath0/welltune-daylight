@@ -4,7 +4,7 @@ import { requireThat, localDay, shift, monday, guestInput } from "./domain.mjs";
 import { catalog, moods } from "./catalog.mjs";
 // A NULL owner identifies a curated, read-only routine. Guest writes can never set shared.
 const visible = "(r.owner_id=? OR r.owner_id IS NULL OR (?=0 AND r.shared=1))";
-const bind = (u) => [u.id, Number(u.guest)];
+const bind = (u) => [u.id, Number(!!(u.guest || u.privateOnly))];
 const fields =
   "r.id,r.title,r.description,r.goal,r.cover,r.seconds,r.step_count AS stepCount,r.revision,r.shared,r.owner_id=? AS mine,r.owner_id IS NULL AS curated";
 function normalize(r) {
@@ -52,6 +52,13 @@ export async function lockAccount(c, u) {
 }
 export async function saveRoutine(db, u, id, d) {
   if (u.guest) guestInput(d);
+  requireThat(!u.privateOnly || !d.shared, 403, "Routines stay private here.");
+  if (u.privateOnly)
+    requireThat(
+      Buffer.byteLength(JSON.stringify(d)) <= 14000,
+      400,
+      "Shorten the routine instructions before saving.",
+    );
   const seconds = d.steps.reduce((n, s) => n + s.seconds, 0);
   requireThat(seconds <= 7200, 400, "Choose a routine of two hours or less.");
   const values = [
@@ -147,6 +154,18 @@ export function startPractice(db, u, id) {
       "DELETE FROM practices WHERE account_id=? AND finished_at IS NULL AND started_at<UTC_TIMESTAMP()-INTERVAL 1 DAY",
       [u.id],
     );
+    if (u.privateOnly && !u.guest) {
+      const n = await first(
+        c,
+        "SELECT COUNT(*) n FROM practices WHERE account_id=?",
+        [u.id],
+      );
+      requireThat(
+        n.n < 200,
+        409,
+        "Your journal is full. Delete an older entry first.",
+      );
+    }
     const count = await first(
       c,
       "SELECT COUNT(*) AS n FROM practices WHERE account_id=? AND (finished_at IS NULL OR ?=1)",

@@ -39,7 +39,9 @@ export function createApp(db, config) {
   const { ORIGIN: origin } = config;
   const base = new URL(origin);
   const secure = base.protocol === "https:";
-  const demoOnly = secure || !!config.VERCEL || config.DEMO_ONLY === "1";
+  const hosted = secure || !!config.VERCEL;
+  const demoOnly = hosted ? config.DEMO_ONLY !== "0" : config.DEMO_ONLY === "1";
+  const limited = hosted || demoOnly;
   if (
     base.origin !== origin ||
     (!secure &&
@@ -119,15 +121,15 @@ export function createApp(db, config) {
   // during a sustained rejection window. Logout and cleanup remain reachable.
   let retryAt = 0;
   api.use(async (req, res, next) => {
-    if (!demoOnly || req.path === "/logout") return next();
+    if (!limited || req.path === "/logout") return next();
     if (config.DEMO_PAUSED === "1")
-      throw new Problem(503, "The demo is resting. Please try again later.");
+      throw new Problem(503, "WellTune is resting. Please try again later.");
     if (req.path === "/state" && !req.headers.cookie && req.method === "GET")
       throw new Problem(401, "Open a new demo.");
     requireThat(
       Date.now() >= retryAt,
       429,
-      "The demo is busy. Please try again shortly.",
+      "WellTune is busy. Please try again shortly.",
     );
     try {
       await budget(db, "release-global", 300, 60);
@@ -142,24 +144,29 @@ export function createApp(db, config) {
     res.json({ ready: true });
   });
   api.use((req, res, next) => {
-    if (demoOnly && /^\/(register|login|account)\/?$/i.test(req.path))
+    if (demoOnly && /^\/(register|login|account|recover)\/?$/i.test(req.path))
       throw new Problem(404, "Unknown route.");
     next();
   });
   api.use(express.json({ limit: "64kb", strict: true }));
   api.use(async (req, res, next) => {
     const viewer = await identify(db, req, secure);
-    if (demoOnly) {
-      requireThat(!viewer || viewer.user.guest, 401, "Open a new demo.");
+    if (limited) {
+      requireThat(
+        !demoOnly || !viewer || viewer.user.guest,
+        401,
+        "Open a new demo.",
+      );
       if (viewer && req.path !== "/logout")
         await budget(db, "reads-and-writes:" + viewer.user.id, 180, 60);
     }
+    if (viewer) viewer.user.privateOnly = hosted;
     res.locals.viewer = viewer;
     next();
   });
   for (const kind of demoOnly
     ? ["demo", "reset"]
-    : ["register", "login", "demo", "reset"])
+    : ["register", "login", "recover", "demo", "reset"])
     api.post("/" + kind, async (req, res) =>
       establish(db, req, res, secure, kind, res.locals.address),
     );
@@ -251,7 +258,16 @@ export function createApp(db, config) {
       403,
       "Check your passphrase.",
     );
-    await query(db, "DELETE FROM accounts WHERE id=?", [u.id]);
+    requireThat(
+      (
+        await query(db, "DELETE FROM accounts WHERE id=? AND password_hash=?", [
+          u.id,
+          row.password_hash,
+        ])
+      ).affectedRows === 1,
+      409,
+      "Account changed. Sign in again.",
+    );
     res
       .clearCookie(cookieKey(secure), cookieOptions(secure))
       .json({ ok: true });

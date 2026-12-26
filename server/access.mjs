@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { query, first, transaction } from "./db.mjs";
 import {
   hash,
@@ -92,7 +93,7 @@ export async function establish(db, req, res, secure, kind, address) {
   if (guest) await budget(db, "demo-attempts", 120, 3600);
   await budget(db, "entry:" + address, 24, 300);
   const raw = token();
-  let ttl;
+  let ttl, recoveryCode;
   if (guest) {
     const data = z.strictObject({ zone }).parse(req.body);
     data.zone = "UTC";
@@ -122,11 +123,20 @@ export async function establish(db, req, res, secure, kind, address) {
       return issue(c, insertId, true, raw);
     });
   } else {
-    const data = sign.parse(req.body);
+    const recovering = kind === "recover";
+    const schema = recovering
+      ? sign.extend({ code: z.string().trim().max(128) })
+      : sign;
+    const data = schema.parse(req.body);
+    await budget(db, "member-attempts", 100, 600);
     await budget(db, "auth:" + data.handle, 8, 600);
     const registering = kind === "register";
     if (registering) {
-      await budget(db, "registrations", 50, 3600);
+      await budget(db, "signup:" + address, 5, 3600);
+      await budget(db, "registrations", 25, 3600);
+      await budget(db, "member-day", 50, 86400);
+    }
+    if (registering || recovering) {
       requireThat(
         !/^(.)\1+$/u.test(data.password) &&
           ![
@@ -145,16 +155,71 @@ export async function establish(db, req, res, secure, kind, address) {
           "SELECT id,password_hash FROM accounts WHERE handle=? AND guest_until IS NULL",
           [data.handle],
         );
-    if (!registering)
+    if (recovering) {
+      const digest = account?.password_hash?.split(":")[3];
+      const valid = timingSafeEqual(
+        Buffer.from(hash(data.code)),
+        Buffer.from(digest || "0".repeat(64)),
+      );
+      requireThat(
+        valid && digest,
+        400,
+        "Check your username and recovery code.",
+      );
+    } else if (!registering)
       requireThat(
         await matches(data.password, account?.password_hash),
         401,
         "Check your username and passphrase.",
       );
-    const secret = registering ? await encode(data.password) : null;
+    // s1:salt:scrypt[:recovery digest] fits VARCHAR(250) and retains legacy logins.
+    if (registering || recovering) recoveryCode = token().slice(0, 40);
+    const secret = recoveryCode
+      ? (await encode(data.password)) + ":" + hash(recoveryCode)
+      : null;
     await clearOld(db);
     try {
       ttl = await transaction(db, async (c) => {
+        if (!registering) {
+          const locked = await first(
+            c,
+            "SELECT password_hash FROM accounts WHERE id=? AND guest_until IS NULL FOR UPDATE",
+            [account.id],
+          );
+          requireThat(
+            locked?.password_hash === account.password_hash,
+            409,
+            "Account changed. Sign in again.",
+          );
+          if (recovering) {
+            await query(c, "UPDATE accounts SET password_hash=? WHERE id=?", [
+              secret,
+              account.id,
+            ]);
+            await query(c, "DELETE FROM logins WHERE account_id=?", [
+              account.id,
+            ]);
+          }
+        } else {
+          // Serialize enrollment against the shared admission counter.
+          await first(
+            c,
+            "SELECT hits FROM budgets WHERE scope_key=? FOR UPDATE",
+            [hash("member-day")],
+          );
+          requireThat(
+            Number(
+              (
+                await first(
+                  c,
+                  "SELECT COUNT(*) n FROM accounts WHERE guest_until IS NULL",
+                )
+              ).n,
+            ) < 250,
+            429,
+            "Registration is full. Sign in or try the demo.",
+          );
+        }
         const id = registering
           ? (
               await query(
@@ -176,5 +241,5 @@ export async function establish(db, req, res, secure, kind, address) {
     ...cookieOptions(secure),
     maxAge: ttl * 1000,
   });
-  res.json({ ok: true });
+  res.json({ ok: true, recoveryCode });
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
-export async function smoke(origin) {
+export async function smoke(origin, members = false) {
   const base = new URL(origin);
   assert.equal(base.origin, origin);
   const secure = base.protocol === "https:";
@@ -58,9 +58,9 @@ export async function smoke(origin) {
   const a = client(),
     b = client();
   const zone = "UTC";
-  assert.equal((await a.call("access")).demoOnly, true);
+  assert.equal((await a.call("access")).demoOnly, !members);
   assert.equal((await a.call("health")).ready, true);
-  await a.call("register", {}, 404);
+  await a.call("register", {}, members ? 400 : 404);
   try {
     for (const c of [a, b]) await c.call("demo", { zone });
     const initial = await a.call("state"),
@@ -101,7 +101,7 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
-    await smoke(process.argv[2]);
+    await smoke(process.argv[2], process.argv.includes("--members"));
     console.log("Demo smoke passed");
   } catch (e) {
     console.error("Smoke failed", e.code || e.name);
