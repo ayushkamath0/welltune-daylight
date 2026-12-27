@@ -115,12 +115,13 @@ if (!(await running(port))) {
   }
   if (!(await running(port)))
     throw Error("MySQL did not start. See .local/database.log");
-  fs.writeFileSync(once, "");
+
 }
 const admin = localAdmin();
 try {
   const { data } = await first(admin, "SELECT @@datadir AS data");
   if (path.resolve(data) !== dir) throw Error("Unexpected database directory");
+  fs.writeFileSync(path.join(localDir, "bootstrap.sql"), "");
   await admin.query(
     "CREATE DATABASE IF NOT EXISTS welltune_daylight CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
   );

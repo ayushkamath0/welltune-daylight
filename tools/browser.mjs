@@ -55,7 +55,12 @@ try {
           ["desktop", "mobile", "player", "journal"].includes(label)
         )
           await p.screenshot({
-            path: "docs/" + label + ".png",
+            path:
+              (process.env.WT_REVIEW
+                ? process.env.WT_REVIEW + "/wt-"
+                : "docs/") +
+              label +
+              ".png",
             fullPage: true,
           });
         if (!(await p.evaluate(() => !!window.axe)))
@@ -130,7 +135,33 @@ try {
       await click("Next");
       await click("Finish");
       await click("Good");
-      await click("Save check-in");
+      if (!origin && name === "chrome") {
+        if (demoOnly) {
+          await p.route(
+            "**/practices/*",
+            async (route) => {
+              const response = await route.fetch();
+              assert.ok(response.ok());
+              await route.abort();
+            },
+            { times: 1 },
+          );
+        }
+        await p.route("**/state", (route) => route.abort(), { times: 1 });
+        await click("Save check-in");
+        if (demoOnly) {
+          await p.getByText(/Save unconfirmed/).waitFor();
+          await p.keyboard.press("Escape");
+        }
+        await p
+          .getByText(/Check-in saved/)
+          .first()
+          .waitFor();
+        await p.locator("dialog").waitFor({ state: "hidden" });
+        await p.reload();
+        await click("Journal");
+        await p.getByText("My morning mix", { exact: true }).first().waitFor();
+      } else await click("Save check-in");
       await see("Sessions");
       await check("journal");
       await click("Reset demo");
@@ -208,13 +239,15 @@ try {
       await browser?.close();
       console.log(name, result.ok, result.errors, result.scans);
       writeFileSync(
-        origin
-          ? demoOnly
-            ? "evidence/hosted-browser.json"
-            : "evidence/hosted-members.json"
-          : demoOnly
-            ? "evidence/release-browser.json"
-            : "evidence/member-browser.json",
+        process.env.WT_REVIEW
+          ? process.env.WT_REVIEW + (demoOnly ? "/demo.json" : "/members.json")
+          : origin
+            ? demoOnly
+              ? "evidence/hosted-browser.json"
+              : "evidence/hosted-members.json"
+            : demoOnly
+              ? "evidence/release-browser.json"
+              : "evidence/member-browser.json",
         JSON.stringify(results, null, 2),
       );
     }

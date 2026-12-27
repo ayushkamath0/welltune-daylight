@@ -107,6 +107,20 @@ test("MySQL and HTTP", async (t) => {
     );
     assert.equal((await req(a, "state")).week.entries.length, 0);
   });
+  await t.test("late cancellation preserves committed history", async () => {
+    const path = "practices/" + key + "/cancel";
+    await req(a, path, {}, "DELETE", 404);
+    assert.equal((await req(b, path, {}, "DELETE")).completed, true);
+    assert.equal((await req(b, "state")).week.entries.length, 1);
+    const pending = await req(b, "practices/" + id, {}, "POST", 201);
+    const fresh = "practices/" + pending.key;
+    await req(b, fresh, {}, "DELETE", 404);
+    assert.equal(
+      (await req(b, fresh + "/cancel", {}, "DELETE")).completed,
+      false,
+    );
+    await req(b, fresh, entry, "PUT", 404);
+  });
   await t.test("snapshot survives edit and deletion", async () => {
     await req(a, p, { ...data, title: "Changed", revision: 2 }, "PUT");
     await req(a, p, { revision: 3 }, "DELETE");

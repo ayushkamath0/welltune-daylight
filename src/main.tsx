@@ -126,20 +126,11 @@ function App() {
             Find a guided routine, set your own pace and keep a private journal.
           </p>
 
-          {!demoOnly && (
-            <MemberAccess
-              received={() => received(true)}
-              busy={busy}
-              task={task}
-              refresh={() => refresh("Today")}
-              clearError={() => fail("")}
-            />
-          )}
           {busy && <p role="status">Opening WellTune…</p>}
           {!busy && !receipt && (
             <>
               <button
-                className={demoOnly ? "btn" : "outline"}
+                className="btn"
                 onClick={() =>
                   task(async () => {
                     await api("demo", { zone: "UTC" });
@@ -150,7 +141,9 @@ function App() {
                 <Play size={16} />
                 Try the demo
               </button>
-              <p className="minor">Fictional records · No account needed</p>
+              <p className="minor">
+                45 minutes · Fictional sample data · No account needed
+              </p>
               {demoOnly && (
                 <p className="minor">
                   Explore Jamie’s week for 45 minutes. Use fictional choices
@@ -158,6 +151,15 @@ function App() {
                 </p>
               )}
             </>
+          )}
+          {!demoOnly && (
+            <MemberAccess
+              received={() => received(true)}
+              busy={busy}
+              task={task}
+              refresh={() => refresh("Today")}
+              clearError={() => fail("")}
+            />
           )}
           {warning}
           {error && <button onClick={() => location.reload()}>Reload</button>}
@@ -167,7 +169,7 @@ function App() {
     );
   const { user: u, items } = state,
     guest = u.guest;
-  const pick = items.find((i) => i.id === state.recommendation.id)!;
+  const pick = items.find((i) => i.id === state.recommendation?.id);
   const dates = Array.from({ length: 7 }, (_, i) => {
     const d = date(week.from);
     d.setDate(d.getDate() + i);
@@ -257,11 +259,24 @@ function App() {
     detail(undefined);
     show("edit");
   }
+  async function afterCompletion() {
+    show("");
+    try {
+      await refresh("Journal");
+    } catch {
+      fail("Check-in saved. Reload to update your journal.");
+    }
+  }
   function close() {
     if (modal === "play") {
       void task(async () => {
-        await api("practices/" + session, {}, "DELETE");
-        show("");
+        const result = await api<{ completed: boolean }>(
+          "practices/" + session + "/cancel",
+          {},
+          "DELETE",
+        );
+        if (result.completed) await afterCompletion();
+        else show("");
       });
     } else show("");
     fail("");
@@ -391,40 +406,44 @@ function App() {
         </div>
         {view === "Today" ? (
           <>
-            <section
-              className={"hero " + (pick.cover === 3 ? "dark" : "")}
-              style={{
-                background: [
-                  "#f8e7c9",
-                  "#eedfd5",
-                  "#cfe6df",
-                  "#303858",
-                  "#f2e2eb",
-                  "#dee8ed",
-                ][pick.cover],
-              }}
-            >
-              <div className="copy">
-                <p className="eyebrow">
-                  <AudioLines size={19} />
-                  Picked for you
-                </p>
-                <h2>{pick.title}</h2>
-                <p>{pick.description}</p>
-                <div className="meta">
-                  <Clock size={17} />
-                  {duration(pick.seconds)} · {pick.stepCount} steps ·{" "}
-                  {pick.goal}
+            {pick ? (
+              <section
+                className={"hero " + (pick.cover === 3 ? "dark" : "")}
+                style={{
+                  background: [
+                    "#f8e7c9",
+                    "#eedfd5",
+                    "#cfe6df",
+                    "#303858",
+                    "#f2e2eb",
+                    "#dee8ed",
+                  ][pick.cover],
+                }}
+              >
+                <div className="copy">
+                  <p className="eyebrow">
+                    <AudioLines size={19} />
+                    Picked for you{state.more && " · First library page"}
+                  </p>
+                  <h2>{pick.title}</h2>
+                  <p>{pick.description}</p>
+                  <div className="meta">
+                    <Clock size={17} />
+                    {duration(pick.seconds)} · {pick.stepCount} steps ·{" "}
+                    {pick.goal}
+                  </div>
+                  <div className="actions">
+                    {play(pick.id)}
+                    <button onClick={() => inspect(pick.id)}>
+                      See steps <ArrowRight size={17} />
+                    </button>
+                  </div>
                 </div>
-                <div className="actions">
-                  {play(pick.id)}
-                  <button onClick={() => inspect(pick.id)}>
-                    See steps <ArrowRight size={17} />
-                  </button>
-                </div>
-              </div>
-              {cover(pick.cover)}
-            </section>
+                {cover(pick.cover)}
+              </section>
+            ) : (
+              <p>No routines available for a recommendation.</p>
+            )}
             <div className="under">
               <section>
                 <div className="row sub">
@@ -443,7 +462,7 @@ function App() {
                   </button>
                 </div>
                 {items
-                  .filter((i) => i.id !== pick.id)
+                  .filter((i) => i.id !== pick?.id)
                   .slice(0, 2)
                   .map((r) => (
                     <button
@@ -466,6 +485,12 @@ function App() {
           </>
         ) : view === "Library" ? (
           <>
+            {state.more && (
+              <p className="minor">
+                Filters apply to loaded routines. Load more to include the next
+                page.
+              </p>
+            )}
             <div className="filters">
               {["All", "Short", "Saved", "Mine"].map((f) => (
                 <button
@@ -495,9 +520,11 @@ function App() {
             </div>
             {!filtered.length && (
               <div className="empty">
-                {filter === "Mine"
-                  ? "Build your first routine with New routine."
-                  : "Bookmark a routine to see it here."}
+                {state.more
+                  ? "No matches among loaded routines."
+                  : filter === "Mine"
+                    ? "Build your first routine with New routine."
+                    : "Bookmark a routine to see it here."}
               </div>
             )}
             {state.more && (
@@ -731,7 +758,7 @@ function App() {
               <h2>{item.title}</h2>
               <p>{item.description}</p>
               <p className="minor">
-                {item.id === pick.id
+                {item.id === pick?.id && state.recommendation
                   ? "Why this pick? " + state.recommendation.reason
                   : duration(item.seconds) + " · " + item.goal}
               </p>
@@ -827,8 +854,15 @@ function App() {
               state={state}
               save={(d) =>
                 task(async () => {
-                  await api("practices/" + session, d, "PUT");
-                  await refresh("Journal");
+                  try {
+                    await api("practices/" + session, d, "PUT");
+                  } catch {
+                    fail(
+                      "Save unconfirmed. Retry this check-in or close to check its status.",
+                    );
+                    return;
+                  }
+                  await afterCompletion();
                 })
               }
             />

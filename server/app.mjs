@@ -343,13 +343,32 @@ export function createApp(db, config) {
       ),
     ),
   );
+  // A late close may race a committed PUT. Test completion in the DELETE itself.
+  api.delete("/practices/:key/cancel", async (req, res) => {
+    const args = [uuid.parse(req.params.key), res.locals.u.id];
+    const result = await query(
+      db,
+      "DELETE FROM practices WHERE id=? AND account_id=? AND finished_at IS NULL",
+      args,
+    );
+    if (!result.affectedRows)
+      requireThat(
+        await first(
+          db,
+          "SELECT id FROM practices WHERE id=? AND account_id=? AND finished_at IS NOT NULL",
+          args,
+        ),
+      );
+    res.json({ completed: !result.affectedRows });
+  });
   api.delete("/practices/:key", async (req, res) => {
     requireThat(
       (
-        await query(db, "DELETE FROM practices WHERE id=? AND account_id=?", [
-          uuid.parse(req.params.key),
-          res.locals.u.id,
-        ])
+        await query(
+          db,
+          "DELETE FROM practices WHERE id=? AND account_id=? AND finished_at IS NOT NULL",
+          [uuid.parse(req.params.key), res.locals.u.id],
+        )
       ).affectedRows,
     );
     res.json({ ok: true });

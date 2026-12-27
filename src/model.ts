@@ -44,7 +44,7 @@ export type State = {
     demoNames: string[];
     prompts: string[][];
   };
-  recommendation: { id: number; reason: string };
+  recommendation: null | { id: number; reason: string };
 };
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const duration = (s: number) =>
