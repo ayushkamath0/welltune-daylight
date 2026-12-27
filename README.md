@@ -14,6 +14,8 @@ A full-stack wellness app for short guided routines. Choose a focus and a time b
 
 **Ownership** · The academic team built the original app. I worked on registration validation and startup reliability. This later portfolio release adds isolated demos and practice snapshots. See the detailed credits below.
 
+**Practice recovery** · Closing the player cancels only an unfinished practice. After an interrupted save, retry the same check-in or close to check its status. Completed history requires explicit journal deletion. Local validation passed 37 Node tests with disposable MySQL and eight browser runs across two access modes. [Regression tests](tests/core.test.mjs) · [Browser fault injection](tools/browser.mjs). The earlier release evidence below retains its original counts.
+
 ## Personal accounts
 
 Choose **Create account** and use a pseudonymous username and a unique passphrase of 15 or more characters. Store the one-time recovery code in a password manager. Use **Sign in** to return or **Forgot passphrase?** to reset with the code. No email is collected. Your plan, private routines, saved items and journal persist between sessions. **Account → Delete account** removes your account and its active data. Avoid sensitive health information. See [privacy and limits](docs/security.md).
